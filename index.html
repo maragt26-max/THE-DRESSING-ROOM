@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4f1">
+  <title>THE DRESSING ROOM — Your style, your rules.</title>
+  <style>
+    :root {
+      --paper: #f8f5f2;
+      --surface: #fffdfb;
+      --ink: #292421;
+      --muted: #8d817a;
+      --line: #e9e1dc;
+      --accent: #bd777d;
+      --accent-soft: #f2e3e3;
+      --accent-ink: #fff;
+      --shadow: 0 16px 45px rgba(62, 44, 38, .08);
+      --serif: "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 28px 18px 22px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .brand { padding: 3px 13px 27px; }
+    .brand-mark { font: 24px/1 var(--serif); letter-spacing: .12em; }
+    .brand-sub { color: var(--muted); font-size: 9px; letter-spacing: .22em; margin-top: 9px; text-transform: uppercase; }
+    .nav-label { color: #aa9d96; font-size: 9px; letter-spacing: .18em; margin: 18px 13px 9px; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav button { align-items: center; background: transparent; border: 0; border-radius: 9px; color: #796e68; cursor: pointer; display: flex; gap: 12px; padding: 11px 13px; text-align: left; transition: .2s; }
+    .nav button:hover, .nav button.active { background: var(--accent-soft); color: var(--ink); }
+    .nav-icon { font-size: 16px; width: 18px; text-align: center; }
+    .sidebar-bottom { margin-top: auto; }
+    .theme-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .theme-card strong { display: block; font-size: 11px; margin-bottom: 10px; }
+    .theme-swatches { display: flex; gap: 8px; }
+    .swatch { width: 25px; height: 25px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+    .custom-theme { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 8px; margin-top: 13px; }
+    .custom-theme input { width: 27px; height: 27px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .profile { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 10px; margin-top: 19px; padding: 18px 7px 0; }
+    .avatar { align-items: center; background: var(--accent-soft); border-radius: 50%; display: flex; height: 35px; justify-content: center; width: 35px; }
+    .profile small { color: var(--muted); display: block; font-size: 10px; margin-top: 3px; }
+    main { min-width: 0; padding: 0 4.3vw 56px; }
+    .topbar { align-items: center; display: flex; height: 76px; justify-content: space-between; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .top-actions { align-items: center; display: flex; gap: 17px; }
+    .icon-button { background: transparent; border: 0; cursor: pointer; font-size: 18px; position: relative; }
+    .notification-dot { background: var(--accent); border: 2px solid var(--paper); border-radius: 50%; height: 8px; position: absolute; right: 0; top: 0; width: 8px; }
+    .mobile-brand, .menu-toggle { display: none; }
+    .welcome { align-items: end; display: flex; justify-content: space-between; margin: 25px 0 26px; }
+    .eyebrow { color: var(--accent); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font: 43px/1.12 var(--serif); font-weight: 400; letter-spacing: -.025em; margin: 11px 0 8px; }
+    .welcome p { color: var(--muted); margin: 0; }
+    .date-pill { border: 1px solid var(--line); border-radius: 30px; color: var(--muted); font-size: 11px; padding: 10px 15px; }
+    .hero { border-radius: 16px; display: grid; grid-template-columns: 1fr .9fr; min-height: 290px; overflow: hidden; position: relative; background: #e8d8d1; }
+    .hero-copy { align-self: center; padding: 34px 0 34px 40px; position: relative; z-index: 1; }
+    .hero-copy .eyebrow { color: #795b53; }
+    .hero h2 { font: 38px/1.12 var(--serif); font-weight: 400; margin: 13px 0 10px; max-width: 350px; }
+    .hero p { color: #6f5f58; line-height: 1.65; margin-bottom: 20px; max-width: 340px; }
+    .hero-image { background: linear-gradient(90deg, #e8d8d1 0%, transparent 28%), url("https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85") center 38% / cover; min-height: 290px; }
+    .button { background: var(--ink); border: 0; border-radius: 6px; color: white; cursor: pointer; display: inline-flex; font-size: 11px; font-weight: 600; gap: 9px; justify-content: center; letter-spacing: .04em; padding: 13px 17px; transition: transform .18s, opacity .18s; }
+    .button:hover { opacity: .88; transform: translateY(-1px); }
+    .button.primary { background: var(--accent); color: var(--accent-ink); }
+    .button.light { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .section-heading { align-items: end; display: flex; justify-content: space-between; margin: 34px 0 16px; }
+    .section-heading h2 { font: 25px var(--serif); font-weight: 400; margin: 0; }
+    .text-link { background: transparent; border: 0; color: var(--accent); cursor: pointer; font-size: 11px; }
+    .stats { display: grid; gap: 13px; grid-template-columns: repeat(4, 1fr); }
+    .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 17px; }
+    .stat-top { align-items: center; color: var(--muted); display: flex; font-size: 10px; justify-content: space-between; }
+    .stat-number { font: 27px var(--serif); margin-top: 12px; }
+    .stat-note { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .two-column { display: grid; gap: 18px; grid-template-columns: 1.2fr .8fr; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+    .panel-title { align-items: center; display: flex; justify-content: space-between; }
+    .panel-title h3 { font: 19px var(--serif); font-weight: 400; margin: 0; }
+    .outfit-card { background: linear-gradient(135deg, #e8dcd5, #f3eae4); border-radius: 9px; display: grid; grid-template-columns: 1fr .85fr; margin-top: 15px; min-height: 205px; overflow: hidden; }
+    .outfit-copy { align-self: center; padding: 18px 0 18px 20px; }
+    .outfit-copy span { color: #806b61; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; }
+    .outfit-copy h4 { font: 23px var(--serif); font-weight: 400; margin: 9px 0; }
+    .outfit-copy p { color: #786a62; font-size: 11px; line-height: 1.6; margin-bottom: 13px; }
+    .outfit-photo { background: linear-gradient(90deg, #eee4de, transparent 30%), url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=650&q=80") center / cover; }
+    .assistant { background: #f5eeee; border: 1px solid #eee3e2; }
+    .assistant-badge { align-items: center; background: var(--surface); border-radius: 50%; display: flex; font-size: 19px; height: 38px; justify-content: center; width: 38px; }
+    .assistant p { color: #776b68; font-size: 12px; line-height: 1.7; margin: 17px 0; }
+    .assistant strong { color: var(--ink); }
+    .assistant .button { width: 100%; }
+    .styles-row { display: grid; gap: 13px; grid-template-columns: repeat(5, 1fr); }
+    .style-tile { background: center / cover; border: 0; border-radius: 9px; cursor: pointer; height: 146px; overflow: hidden; padding: 0; position: relative; text-align: left; }
+    .style-tile::after { background: linear-gradient(0deg, rgba(22,17,15,.65), transparent 70%); content: ""; inset: 0; position: absolute; }
+    .style-tile span { bottom: 13px; color: white; font: 18px var(--serif); left: 13px; position: absolute; z-index: 1; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-intro { margin: 29px 0 24px; }
+    .page-intro h1 { font-size: 39px; }
+    .page-intro p { color: var(--muted); margin-bottom: 0; }
+    .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 18px; }
+    .search { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); min-width: 220px; outline: none; padding: 11px 13px; }
+    .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; color: var(--muted); cursor: pointer; font-size: 11px; padding: 8px 13px; }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--ink); }
+    .wardrobe-grid, .wishlist-grid { display: grid; gap: 15px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .item-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .item-image { align-items: center; background: var(--accent-soft); color: var(--muted); display: flex; height: 200px; justify-content: center; overflow: hidden; position: relative; }
+    .item-image img { height: 100%; object-fit: cover; width: 100%; }
+    .item-image .placeholder { font-size: 44px; opacity: .65; }
+    .item-info { padding: 13px; }
+    .item-info strong { display: block; font: 16px var(--serif); font-weight: 400; }
+    .item-info small { color: var(--muted); display: block; margin-top: 5px; }
+    .remove-item { background: rgba(255,255,255,.9); border: 0; border-radius: 50%; cursor: pointer; height: 29px; position: absolute; right: 9px; top: 9px; width: 29px; }
+    .drop-zone { align-items: center; background: var(--surface); border: 1px dashed #cbbdb5; border-radius: 10px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 250px; text-align: center; }
+    .drop-zone span:first-child { color: var(--accent); font-size: 28px; }
+    .drop-zone small { max-width: 200px; }
+    .fitting-layout { display: grid; gap: 18px; grid-template-columns: 1.1fr .9fr; }
+    .fitting-preview { align-items: center; background: linear-gradient(145deg, #f0e5df, #e6d7ce); border-radius: 12px; display: flex; flex-direction: column; justify-content: center; min-height: 410px; overflow: hidden; position: relative; }
+    .fitting-preview .model { font-size: 155px; filter: drop-shadow(0 10px 6px rgba(80,60,50,.12)); }
+    .fitting-preview p { color: #76665d; font-size: 11px; margin: 0; }
+    .fitting-controls { display: grid; gap: 12px; margin-top: 17px; }
+    .control-card { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; display: flex; gap: 12px; padding: 14px; }
+    .control-card .control-icon { font-size: 22px; }
+    .control-card strong { display: block; font-size: 12px; }
+    .control-card small { color: var(--muted); display: block; font-size: 10px; margin-top: 4px; }
+    .beauty-grid, .library-grid { display: grid; gap: 15px; grid-template-columns: repeat(3, 1fr); }
+    .beauty-card, .library-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .beauty-visual, .library-visual { align-items: center; background: var(--accent-soft); display: flex; font-size: 45px; height: 175px; justify-content: center; }
+    .beauty-card h3, .library-card h3 { font: 18px var(--serif); font-weight: 400; margin: 14px 14px 6px; }
+    .beauty-card p, .library-card p { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0 14px 15px; }
+    .modal-backdrop { align-items: center; background: rgba(39,31,29,.42); display: none; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 5; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 13px; max-width: 420px; padding: 25px; width: 100%; }
+    .modal h2 { font: 25px var(--serif); font-weight: 400; margin-bottom: 7px; }
+    .modal p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .field { display: grid; gap: 6px; margin: 13px 0; }
+    .field label { color: var(--muted); font-size: 10px; }
+    .field input, .field select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); outline: none; padding: 10px; width: 100%; }
+    .modal-actions { display: flex; gap: 9px; justify-content: end; margin-top: 18px; }
+    .toast { background: var(--ink); border-radius: 7px; bottom: 23px; color: white; left: 50%; opacity: 0; padding: 12px 17px; pointer-events: none; position: fixed; transform: translate(-50%, 10px); transition: .25s; z-index: 8; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 215px minmax(0,1fr); }
+      main { padding: 0 25px 45px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .styles-row { grid-template-columns: repeat(3, 1fr); }
+      .wardrobe-grid, .wishlist-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .app { display: block; }
+      .sidebar { border-bottom: 1px solid var(--line); border-right: 0; height: auto; padding: 13px 17px; position: relative; }
+      .brand { padding: 4px 0; }
+      .brand-mark { font-size: 19px; }
+      .brand-sub, .sidebar-bottom, .nav-label { display: none; }
+      .menu-toggle { background: transparent; border: 0; cursor: pointer; display: block; font-size: 20px; position: absolute; right: 18px; top: 17px; }
+      .nav { display: none; grid-template-columns: repeat(2, 1fr); margin-top: 12px; }
+      .sidebar.open .nav { display: grid; }
+      .nav button { font-size: 12px; padding: 9px; }
+      main { padding: 0 17px 35px; }
+      .topbar { height: 55px; }
+      .welcome { align-items: start; flex-direction: column; gap: 15px; margin: 18px 0; }
+      h1 { font-size: 35px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 27px; }
+      .hero h2 { font-size: 33px; }
+      .hero-image { min-height: 190px; }
+      .two-column, .fitting-layout { grid-template-columns: 1fr; }
+      .styles-row { grid-template-columns: repeat(2, 1fr); }
+      .wardrobe-grid, .wishlist-grid { grid-template-columns: repeat(2, 1fr); }
+      .beauty-grid, .library-grid { grid-template-columns: repeat(2, 1fr); }
+      .item-image { height: 165px; }
+      .date-pill { display: none; }
+    }
+    @media (max-width: 390px) {
+      .styles-row, .beauty-grid, .library-grid { grid-template-columns: 1fr 1fr; }
+      .stats { gap: 8px; }
+      .stat-card { padding: 13px; }
+      .wardrobe-grid, .wishlist-grid { gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">THE DRESSING ROOM</div>
+        <div class="brand-sub">Your style, your rules.</div>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+      <div class="nav-label">Tu espacio</div>
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="active" data-page="home"><span class="nav-icon">⌂</span>Inicio</button>
+        <button data-page="fitting"><span class="nav-icon">♧</span>The Fitting Room</button>
+        <button data-page="wardrobe"><span class="nav-icon">▤</span>My Wardrobe</button>
+        <button data-page="library"><span class="nav-icon">✳</span>Style Library</button>
+        <button data-page="beauty"><span class="nav-icon">✿</span>Beauty Room</button>
+        <button data-page="wishlist"><span class="nav-icon">♡</span>My Wishlist</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="nav-label">Tu ambiente</div>
+        <div class="theme-card">
+          <strong>Elige tu tema</strong>
+          <div class="theme-swatches">
+            <button class="swatch" title="Soft Coquette" aria-label="Soft Coquette" aria-pressed="true" data-theme="soft" style="background:linear-gradient(135deg,#d9a1a5 50%,#7d5b50 50%)"></button>
+            <button class="swatch" title="Cherry Noir" aria-label="Cherry Noir" aria-pressed="false" data-theme="cherry" style="background:linear-gradient(135deg,#171717 50%,#bf263e 50%)"></button>
+            <button class="swatch" title="Toxic Glam" aria-label="Toxic Glam" aria-pressed="false" data-theme="toxic" style="background:linear-gradient(135deg,#8dcc59 50%,#ed42a5 50%)"></button>
+          </div>
+          <label class="custom-theme">Tu propio color <input type="color" id="customColor" value="#bd777d" aria-label="Elige tu color de acento"></label>
+        </div>
+        <div class="profile"><div class="avatar">M</div><div><strong>María</strong><small>Mi perfil & preferencias</small></div></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="breadcrumb" id="breadcrumb">Tu espacio <span aria-hidden="true"> / </span> Inicio</div>
+        <div class="top-actions"><button class="icon-button" aria-label="Notificaciones" id="notifications">♧<span class="notification-dot"></span></button><div class="avatar">M</div></div>
+      </div>
+
+      <section class="page active" id="page-home">
+        <div class="welcome">
+          <div><div class="eyebrow">MARTES, 14 DE MAYO</div><h1>Buenos días, María <span style="font-size:.68em">✦</span></h1><p>Un día nuevo, una versión nueva de ti.</p></div>
+          <div class="date-pill">☀ &nbsp; 21° · Madrid</div>
+        </div>
+        <div class="hero">
+          <div class="hero-copy"><div class="eyebrow">TU INSPIRACIÓN DE HOY</div><h2>Vístete para sentirte tú.</h2><p>Tu armario está lleno de posibilidades. Vamos a encontrar ese look que te hace brillar.</p><button class="button" data-goto="fitting">Crear mi outfit <span>→</span></button></div>
+          <div class="hero-image" role="img" aria-label="Inspiración de moda"></div>
+        </div>
+        <div class="section-heading"><h2>Tu espacio, de un vistazo</h2><button class="text-link" data-goto="wardrobe">Ver mi armario →</button></div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-top"><span>Prendas en tu armario</span><span>▤</span></div><div class="stat-number" id="wardrobeCount">24</div><div class="stat-note">piezas favoritas</div></div>
+          <div class="stat-card"><div class="stat-top"><span>Outfits guardados</span><span>♧</span></div><div class="stat-number">08</div><div class="stat-note">listos para llevar</div></div>
+          <div class="stat-card"><div class="stat-top"><span>En tu wishlist</span><span>♡</span></div><div class="stat-number" id="wishlistCount">12</div><div class="stat-note">caprichos con intención</div></div>
+          <div class="stat-card"><div class="stat-top"><span>Tu estilo de hoy</span><span>✦</span></div><div class="stat-number" style="font-size:22px">Soft chic</div><div class="stat-note">muy tú, muy ahora</div></div>
+        </div>
+        <div class="section-heading"><h2>Un poco de inspiración</h2><button class="text-link" data-goto="library">Explorar estilos →</button></div>
+        <div class="styles-row">
+          <button class="style-tile" data-goto="library" style="background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=420&q=75')"><span>Old money</span></button>
+          <button class="style-tile" data-goto="library" style="background-image:url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=420&q=75')"><span>Coquette</span></button>
+          <button class="style-tile" data-goto="library" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=420&q=75')"><span>Clean girl</span></button>
+          <button class="style-tile" data-goto="library" style="background-image:url('https://images.unsplash.com/photo-1525507746444-2efc0c4e3d9b?auto=format&fit=crop&w=420&q=75')"><span>Vintage</span></button>
+          <button class="style-tile" data-goto="library" style="background-image:url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=420&q=75')"><span>Streetwear</span></button>
+        </div>
+        <div class="section-heading"><h2>Para hoy</h2></div>
+        <div class="two-column">
+          <div class="panel"><div class="panel-title"><h3>El look del día</h3><button class="text-link" data-goto="fitting">Personalizar →</button></div>
+            <div class="outfit-card"><div class="outfit-copy"><span>Casual · Primavera</span><h4>Soft city stroll</h4><p>Capas ligeras, tonos cálidos y ese toque effortless que funciona siempre.</p><button class="button light" data-goto="fitting">Probar look</button></div><div class="outfit-photo"></div></div>
+          </div>
+          <div class="panel assistant"><div class="panel-title"><h3>Tu stylist personal</h3><div class="assistant-badge">✧</div></div>
+            <p>“Hoy va a hacer una tarde templada. ¿Qué tal tus <strong>jeans rectos</strong> favoritos con esa camisa blanca que tanto te gusta? Un bolso camel lo uniría todo.”</p>
+            <button class="button primary" id="askStylist">✦ &nbsp; ¿Qué me pongo hoy?</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-wardrobe">
+        <div class="page-intro"><div class="eyebrow">TODO LO QUE YA ES TUYO</div><h1>My Wardrobe</h1><p>Tu armario, organizado. Tus posibilidades, infinitas.</p></div>
+        <div class="toolbar"><input class="search" id="wardrobeSearch" placeholder="⌕  Buscar en mi armario…" aria-label="Buscar en mi armario"><div><button class="chip active">Todo</button> <button class="chip">Ropa</button> <button class="chip">Zapatos</button> <button class="chip">Accesorios</button></div><button class="button primary" id="addWardrobe">＋ Añadir prenda</button></div>
+        <div class="wardrobe-grid" id="wardrobeGrid">
+          <button class="drop-zone" id="wardrobeDrop"><span>＋</span><strong>Añade una prenda</strong><small>Sube una foto y empieza a crear tu armario digital.</small></button>
+          <article class="item-card" data-name="camisa blanca"><div class="item-image"><img src="https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=500&q=75" alt="Camisa blanca"></div><div class="item-info"><strong>Camisa blanca</strong><small>Top · Básico · Primavera</small></div></article>
+          <article class="item-card" data-name="blazer camel"><div class="item-image"><img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=500&q=75" alt="Blazer camel"></div><div class="item-info"><strong>Blazer camel</strong><small>Chaqueta · Neutro · Todo el año</small></div></article>
+          <article class="item-card" data-name="bolso favorito"><div class="item-image"><img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=75" alt="Bolso de piel"></div><div class="item-info"><strong>Bolso favorito</strong><small>Accesorio · Marrón · Casual</small></div></article>
+          <article class="item-card" data-name="vestido floral"><div class="item-image"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=500&q=75" alt="Vestido floral"></div><div class="item-info"><strong>Vestido floral</strong><small>Vestido · Floral · Verano</small></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-fitting">
+        <div class="page-intro"><div class="eyebrow">PRUEBA, JUEGA, DESCUBRE</div><h1>The Fitting Room</h1><p>Imagina tu próximo look. Aquí las reglas las pones tú.</p></div>
+        <div class="fitting-layout">
+          <div class="fitting-preview"><div class="eyebrow" style="color:#806b61;margin-bottom:16px">TU PROBADOR VIRTUAL</div><div class="model" id="modelEmoji">👗</div><p>Tu avatar de estilo · Vista previa</p><button class="button light" style="margin-top:19px" id="tryLook">✦ &nbsp; Crear look con mi armario</button></div>
+          <div><div class="panel"><div class="panel-title"><h3>Tu próximo look</h3><span class="eyebrow">LOOK #01</span></div><p style="color:var(--muted);font-size:12px;line-height:1.7;margin:12px 0 0">Combina prendas de tu armario o añade una nueva pieza para empezar a probar.</p><div class="fitting-controls"><div class="control-card"><span class="control-icon">👚</span><div><strong>Prendas</strong><small>Selecciona desde My Wardrobe</small></div></div><div class="control-card"><span class="control-icon">👠</span><div><strong>Zapatos y accesorios</strong><small>Completa el look a tu manera</small></div></div><div class="control-card"><span class="control-icon">✦</span><div><strong>Ideas de stylist</strong><small>Consejos de color y combinación</small></div></div></div><button class="button primary" style="margin-top:17px;width:100%" id="fittingAdvice">✧ &nbsp; Pedir una sugerencia</button></div><div class="panel" style="margin-top:15px"><div class="panel-title"><h3>Mis looks guardados</h3><span>♡ 08</span></div><p style="color:var(--muted);font-size:11px;margin:12px 0 0">Tus conjuntos favoritos estarán siempre a mano.</p></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="page-intro"><div class="eyebrow">IDEAS PARA EXPRESARTE</div><h1>Style Library</h1><p>Explora estéticas, encuentra inspiración y hazlas tuyas.</p></div>
+        <div class="toolbar"><input class="search" id="styleSearch" placeholder="⌕  Encuentra tu estilo…" aria-label="Buscar estilos"><div><button class="chip active">Todos</button> <button class="chip">Atrevidos</button> <button class="chip">Clásicos</button> <button class="chip">Casuales</button></div></div>
+        <div class="library-grid" id="libraryGrid">
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#f1dadd,#ead7d0)">🎀</div><h3>Coquette</h3><p>Lazos, encajes delicados y una feminidad romántica con un giro actual.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e7e8df,#d9dbcc)">🤍</div><h3>Clean girl</h3><p>Básicos impecables, tonos neutros y belleza fresca sin esfuerzo.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e4ddd0,#d8c8b7)">👜</div><h3>Old money</h3><p>Sastrería clásica, tejidos nobles y lujo discreto que no pasa de moda.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e8d5ca,#dbc5b9)">🛹</div><h3>Streetwear</h3><p>Volúmenes relajados, sneakers y actitud urbana para cada día.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#f2d9d4,#e8c1bc)">💿</div><h3>Y2K</h3><p>Brillo, color y nostalgia dosmilera para llevar tus propias reglas.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#ddd7dc,#c8bdcb)">🖤</div><h3>Dark feminine</h3><p>Siluetas envolventes, tonos profundos y elegancia magnética.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#d8e6d6,#c3d6c5)">🎾</div><h3>Sporty chic</h3><p>Prendas deportivas y toques pulidos en un equilibrio perfecto.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#ded5cb,#c9b9aa)">🎸</div><h3>Grunge</h3><p>Capas con textura, botas y espíritu libre con sabor noventero.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e6d1bc,#cfb39c)">🌼</div><h3>Vintage</h3><p>Piezas con historia, estampados especiales y encanto atemporal.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e8e5e0,#d8d4cd)">◻️</div><h3>Minimalista</h3><p>Menos, mejor: líneas limpias y prendas versátiles que combinan.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e9e1d7,#d8cabc)">☕</div><h3>Casual</h3><p>Comodidad y personalidad en looks relajados, pensados para ti.</p></article>
+          <article class="library-card"><div class="library-visual" style="background:linear-gradient(135deg,#e8d8c2,#c7d2b5)">🌿</div><h3>Boho</h3><p>Texturas naturales, siluetas fluidas y espíritu aventurero.</p></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-beauty">
+        <div class="page-intro"><div class="eyebrow">BELLEZA A TU MANERA</div><h1>Beauty Room</h1><p>Tus productos, tus ideas y looks para sentirte bien en tu piel.</p></div>
+        <div class="toolbar"><span class="eyebrow">TU RINCÓN DE BELLEZA</span><button class="button primary" id="addBeauty">＋ Añadir producto</button></div>
+        <div class="beauty-grid">
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#f3d9da,#e9bdc2)">💄</div><h3>Mi colección</h3><p>Organiza tus productos de maquillaje y descubre nuevas combinaciones con lo que ya tienes.</p></article>
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#eddfdc,#dfc9c4)">🪞</div><h3>Looks de maquillaje</h3><p>Guarda tus looks favoritos, desde un glow natural hasta ese labial que lo cambia todo.</p></article>
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#f1dadd,#e6c6d6)">💅</div><h3>Uñas & color</h3><p>Inspírate con tonos, formas e ideas para tu próxima cita o tu momento en casa.</p></article>
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#d8e4d7,#c4d5c7)">✂️</div><h3>Peinados</h3><p>Ideas fáciles y especiales para combinar tu peinado con cada ocasión.</p></article>
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#ece1d4,#decdbd)">✨</div><h3>Accesorios</h3><p>Pequeños detalles que transforman un look. Colecciona tus favoritos.</p></article>
+          <article class="beauty-card"><div class="beauty-visual" style="background:linear-gradient(135deg,#e2dce9,#cec4df)">✦</div><h3>Recrear un look</h3><p>Explora referencias y adapta la inspiración usando tu propia colección.</p></article>
+        </div>
+        <div class="panel assistant" style="margin-top:18px"><div class="panel-title"><h3>Tu beauty stylist</h3><div class="assistant-badge">✧</div></div><p>Cuéntame qué look quieres recrear y te ayudaré a pensar en opciones con los productos que ya tienes.</p><button class="button primary" id="beautyAdvice">✦ &nbsp; Inspirarme</button></div>
+      </section>
+
+      <section class="page" id="page-wishlist">
+        <div class="page-intro"><div class="eyebrow">GUARDA LO QUE TE ENCANTA</div><h1>My Wishlist</h1><p>Una lista de deseos con intención. Cada pieza, en su momento.</p></div>
+        <div class="toolbar"><input class="search" id="wishlistSearch" placeholder="⌕  Buscar en mi wishlist…" aria-label="Buscar en wishlist"><div><button class="chip active">Todo</button> <button class="chip">Moda</button> <button class="chip">Belleza</button></div><button class="button primary" id="addWishlist">＋ Añadir a wishlist</button></div>
+        <div class="wishlist-grid" id="wishlistGrid">
+          <button class="drop-zone" id="wishlistDrop"><span>＋</span><strong>Añade algo que te encante</strong><small>Guarda su foto, enlace y precio para más tarde.</small></button>
+          <article class="item-card" data-name="bolso mini"><div class="item-image"><img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=75" alt="Bolso mini"><button class="remove-item" aria-label="Quitar de wishlist">♡</button></div><div class="item-info"><strong>Bolso mini de piel</strong><small>Accesorios · 89 €</small></div></article>
+          <article class="item-card" data-name="bailarinas"><div class="item-image"><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500&q=75" alt="Zapatos bailarinas"><button class="remove-item" aria-label="Quitar de wishlist">♡</button></div><div class="item-info"><strong>Bailarinas clásicas</strong><small>Zapatos · 65 €</small></div></article>
+          <article class="item-card" data-name="perfume floral"><div class="item-image"><img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=75" alt="Perfume floral"><button class="remove-item" aria-label="Quitar de wishlist">♡</button></div><div class="item-info"><strong>Perfume floral</strong><small>Belleza · 54 €</small></div></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="itemForm">
+      <h2 id="modalTitle">Añadir a tu armario</h2><p id="modalDescription">Añade una foto y algunos detalles para organizar tu espacio.</p>
+      <div class="field"><label for="itemName">Nombre</label><input id="itemName" required placeholder="Ej. Camisa blanca"></div>
+      <div class="field"><label for="itemCategory">Categoría</label><select id="itemCategory"><option>Ropa</option><option>Zapatos</option><option>Accesorios</option><option>Belleza</option></select></div>
+      <div class="field"><label for="itemPhoto">Fotografía (opcional)</label><input id="itemPhoto" type="file" accept="image/*"></div>
+      <div class="field" id="priceField" hidden><label for="itemPrice">Precio (opcional)</label><input id="itemPrice" placeholder="Ej. 45 €"></div>
+      <div class="modal-actions"><button class="button light" type="button" id="cancelModal">Cancelar</button><button class="button primary" type="submit">Guardar</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const themes = {
+      soft: { paper: "#f8f5f2", surface: "#fffdfb", ink: "#292421", muted: "#8d817a", line: "#e9e1dc", accent: "#bd777d", accentSoft: "#f2e3e3", accentInk: "#fff" },
+      cherry: { paper: "#f4f1f0", surface: "#fff", ink: "#201d1e", muted: "#82797a", line: "#e4dede", accent: "#b9213b", accentSoft: "#f4e3e6", accentInk: "#fff" },
+      toxic: { paper: "#f4f5ef", surface: "#fff", ink: "#24251f", muted: "#797d70", line: "#e1e4d9", accent: "#e8399a", accentSoft: "#f8e2ef", accentInk: "#fff" }
+    };
+    const savedTheme = localStorage.getItem("tdr-theme");
+    const savedCustom = localStorage.getItem("tdr-custom-color");
+    function setTheme(name) {
+      const theme = themes[name];
+      if (!theme) return;
+      Object.entries(theme).forEach(([key, value]) => document.documentElement.style.setProperty("--" + key.replace(/[A-Z]/g, m => "-" + m.toLowerCase()), value));
+      localStorage.setItem("tdr-theme", name);
+      localStorage.removeItem("tdr-custom-color");
+      document.querySelectorAll(".swatch").forEach(s => s.setAttribute("aria-pressed", String(s.dataset.theme === name)));
+      document.getElementById("customColor").value = theme.accent;
+    }
+    setTheme(savedTheme && themes[savedTheme] ? savedTheme : "soft");
+    if (savedCustom) {
+      document.documentElement.style.setProperty("--accent", savedCustom);
+      document.getElementById("customColor").value = savedCustom;
+      document.querySelectorAll(".swatch").forEach(s => s.setAttribute("aria-pressed", "false"));
+    }
+    document.querySelectorAll(".swatch").forEach(button => button.addEventListener("click", () => setTheme(button.dataset.theme)));
+    document.getElementById("customColor").addEventListener("input", event => {
+      document.documentElement.style.setProperty("--accent", event.target.value);
+      document.documentElement.style.setProperty("--accent-soft", event.target.value + "22");
+      document.documentElement.style.setProperty("--accent-ink", "#fff");
+      document.querySelectorAll(".swatch").forEach(s => s.setAttribute("aria-pressed", "false"));
+      localStorage.setItem("tdr-custom-color", event.target.value);
+      localStorage.removeItem("tdr-theme");
+    });
+
+    const labels = { home: "Inicio", fitting: "The Fitting Room", wardrobe: "My Wardrobe", library: "Style Library", beauty: "Beauty Room", wishlist: "My Wishlist" };
+    function goToPage(name) {
+      if (!labels[name]) return;
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === "page-" + name));
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === name));
+      document.getElementById("breadcrumb").innerHTML = `Tu espacio <span aria-hidden="true"> / </span> ${labels[name]}`;
+      document.getElementById("sidebar").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => goToPage(button.dataset.page)));
+    document.querySelectorAll("[data-goto]").forEach(button => button.addEventListener("click", () => goToPage(button.dataset.goto)));
+    document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+
+    let toastTimer;
+    function toast(message) {
+      const element = document.getElementById("toast");
+      element.textContent = message;
+      element.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => element.classList.remove("show"), 2800);
+    }
+    const suggestions = [
+      "Prueba tus jeans rectos con una camisa blanca y un blazer ligero. Un accesorio dorado puede darle el toque final.",
+      "Para un look cómodo con intención: combina una prenda neutra con una pieza que tenga textura o un color que te encante.",
+      "Piensa en capas ligeras y una paleta de dos o tres tonos. Un bolso o unos zapatos especiales pueden unir todo el conjunto."
+    ];
+    function suggest() { toast(suggestions[Math.floor(Math.random() * suggestions.length)]); }
+    ["askStylist", "fittingAdvice", "beautyAdvice", "notifications"].forEach(id => document.getElementById(id).addEventListener("click", suggest));
+    document.getElementById("tryLook").addEventListener("click", () => {
+      document.getElementById("modelEmoji").textContent = ["👗", "👚", "🧥", "👠"][Math.floor(Math.random() * 4)];
+      toast("Look de inspiración preparado con piezas de tu armario.");
+    });
+
+    let modalType = "wardrobe";
+    const backdrop = document.getElementById("modalBackdrop");
+    function openModal(type) {
+      modalType = type;
+      const isWishlist = type === "wishlist";
+      document.getElementById("modalTitle").textContent = type === "beauty" ? "Añadir producto de belleza" : isWishlist ? "Añadir a tu wishlist" : "Añadir a tu armario";
+      document.getElementById("modalDescription").textContent = isWishlist ? "Guarda esa pieza que tienes en mente, junto con su precio." : "Añade una foto y algunos detalles para organizar tu espacio.";
+      document.getElementById("priceField").hidden = !isWishlist;
+      document.getElementById("itemCategory").value = type === "beauty" ? "Belleza" : "Ropa";
+      backdrop.classList.add("open");
+      document.getElementById("itemName").focus();
+    }
+    function closeModal() { backdrop.classList.remove("open"); document.getElementById("itemForm").reset(); }
+    document.getElementById("addWardrobe").addEventListener("click", () => openModal("wardrobe"));
+    document.getElementById("wardrobeDrop").addEventListener("click", () => openModal("wardrobe"));
+    document.getElementById("addWishlist").addEventListener("click", () => openModal("wishlist"));
+    document.getElementById("wishlistDrop").addEventListener("click", () => openModal("wishlist"));
+    document.getElementById("addBeauty").addEventListener("click", () => openModal("beauty"));
+    document.getElementById("cancelModal").addEventListener("click", closeModal);
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModal(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+    document.getElementById("itemForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("itemName").value.trim();
+      const file = document.getElementById("itemPhoto").files[0];
+      const category = document.getElementById("itemCategory").value;
+      const price = document.getElementById("itemPrice").value.trim();
+      const isWishlist = modalType === "wishlist";
+      const grid = document.getElementById(isWishlist ? "wishlistGrid" : "wardrobeGrid");
+      const card = document.createElement("article");
+      card.className = "item-card";
+      card.dataset.name = name.toLowerCase();
+      const image = file ? URL.createObjectURL(file) : "";
+      const label = isWishlist && price ? `${category} · ${price}` : `${category} · Añadido ahora`;
+      card.innerHTML = `<div class="item-image">${image ? `<img alt="">` : `<span class="placeholder">${modalType === "beauty" ? "💄" : isWishlist ? "♡" : "✧"}</span>`}</div><div class="item-info"><strong></strong><small></small></div>`;
+      card.querySelector(".item-info strong").textContent = name;
+      card.querySelector(".item-info small").textContent = label;
+      if (image) { const img = card.querySelector("img"); img.src = image; img.alt = name; }
+      const firstCard = grid.querySelector(".item-card");
+      grid.insertBefore(card, firstCard || null);
+      if (!isWishlist) {
+        const count = document.getElementById("wardrobeCount");
+        count.textContent = String(Number(count.textContent) + 1);
+      } else {
+        const count = document.getElementById("wishlistCount");
+        count.textContent = String(Number(count.textContent) + 1);
+      }
+      closeModal();
+      toast("Guardado en " + (isWishlist ? "tu wishlist." : "tu espacio."));
+    });
+
+    function filterCards(inputId, gridId) {
+      document.getElementById(inputId).addEventListener("input", event => {
+        const query = event.target.value.toLowerCase();
+        document.querySelectorAll(`#${gridId} .item-card`).forEach(card => {
+          card.hidden = !card.dataset.name.includes(query);
+        });
+      });
+    }
+    filterCards("wardrobeSearch", "wardrobeGrid");
+    filterCards("wishlistSearch", "wishlistGrid");
+    document.getElementById("styleSearch").addEventListener("input", event => {
+      const query = event.target.value.toLowerCase();
+      document.querySelectorAll("#libraryGrid .library-card").forEach(card => {
+        card.hidden = !card.textContent.toLowerCase().includes(query);
+      });
+    });
+    document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+      chip.parentElement.querySelectorAll(".chip").forEach(sibling => sibling.classList.remove("active"));
+      chip.classList.add("active");
+    }));
+    document.getElementById("wishlistGrid").addEventListener("click", event => {
+      const button = event.target.closest(".remove-item");
+      if (!button) return;
+      button.closest(".item-card").remove();
+      const count = document.getElementById("wishlistCount");
+      count.textContent = String(Math.max(0, Number(count.textContent) - 1));
+      toast("Prenda eliminada de tu wishlist.");
+    });
+  </script>
+</body>
+</html>
